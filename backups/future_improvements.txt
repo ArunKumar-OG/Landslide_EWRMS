@@ -1,0 +1,446 @@
+# **Future model improvement roadmap**
+
+First, **both trained models have been successfully backed up.** Your terminal output confirms that the backup archive passed all integrity checks.
+
+## **Version 1 backup successful**
+
+Archive size
+
+**1.11 MB**
+
+Files verified
+
+**33/33**
+
+Frozen artifact checksums
+
+**21/21 passed**
+
+Runtime compatibility
+
+Matched
+
+Original files modified
+
+None
+
+New model training
+
+None
+
+Your backup is located at:
+
+```
+E:\Landslide_ML\backups\
+landslide_models_v1_20261205T164440568990Z.zip
+```
+
+Copy this ZIP file to an external drive or cloud storage as well. The backup is small because it contains the trained models and supporting artifacts, not the complete environmental datasets.
+
+# **1. Current model performance baseline**
+
+Whenever we resume model improvement, the following results will serve as our Version 1 reference.
+
+| Metric           | Static V1                   | Dynamic V1           |
+| ---------------- | --------------------------- | -------------------- |
+| Algorithm        | Histogram Gradient Boosting | Gaussian Naïve Bayes |
+| Training samples | 59,303                      | 689                  |
+| Accuracy         | 75.05%                      | 74.81%               |
+| Recall           | 90.08%                      | 95.93%               |
+| Precision        | 67.76%                      | 57.29%               |
+| Specificity      | 61.59%                      | 64.24%               |
+| F1 score         | 77.34%                      | 71.74%               |
+| ROC-AUC          | 86.19%                      | 88.71%               |
+
+Our models currently detect a high proportion of the reported positive events, but they also flag a substantial proportion of background observations.
+
+Current research evaluation performance
+
+**Accuracy**
+
+Static
+
+75.05%
+
+Dynamic
+
+74.81%
+
+**Recall**
+
+Static
+
+90.08%
+
+Dynamic
+
+95.93%
+
+**Precision**
+
+Static
+
+67.76%
+
+Dynamic
+
+57.29%
+
+**Specificity**
+
+Static
+
+61.59%
+
+Dynamic
+
+64.24%
+
+**ROC-AUC**
+
+Static
+
+86.19%
+
+Dynamic
+
+88.71%
+
+The primary improvement objective should be **reducing false alerts while maintaining high recall**, rather than increasing accuracy alone. These existing metrics are based on provisional event and background labels, so they do not establish operational warning reliability.
+
+# **2. Improvement using data we already have**
+
+You do not necessarily need to download additional data when you resume development. We have already completed substantial Version 2 feature engineering.
+
+| Parameter                                            | Version 1 | Version 2 prepared |
+| ---------------------------------------------------- | --------- | ------------------ |
+| Static candidate predictors                          | 16        | 22                 |
+| Dynamic candidate predictors                         | 25        | 38                 |
+| Static additional feature values                     | —         | 355,818            |
+| Dynamic additional feature values                    | —         | 8,957              |
+| Additional datasets required for initial experiments | —         | None               |
+
+The first future improvement experiment should compare these expanded feature sets using the same development samples and controlled evaluation methodology.
+
+# **3. How to improve the static model**
+
+## **Stage A — Use our prepared additional features**
+
+We have already generated these six predictors for all 59,303 static training samples.
+
+| New predictor                | Scale |
+| ---------------------------- | ----- |
+| Elevation relief             | 90 m  |
+| Elevation standard deviation | 90 m  |
+| Topographic Position Index   | 90 m  |
+| Elevation relief             | 300 m |
+| Elevation standard deviation | 300 m |
+| Topographic Position Index   | 300 m |
+
+The completed dataset is stored in:
+
+```
+data/processed/landslides/
+static_v2_multiscale_development_v1/
+```
+
+Conduct controlled feature comparison experiments.
+
+| Experiment | Feature combination                            |
+| ---------- | ---------------------------------------------- |
+| S1         | Original 16 predictors                         |
+| S2         | Original + relief predictors                   |
+| S3         | Original + elevation SD predictors             |
+| S4         | Original + multi-scale TPI                     |
+| S5         | All 22 predictors                              |
+| S6         | Best subset selected through development folds |
+
+Use identical samples and spatially separated development folds for fair comparison.
+
+## **Stage B — Improve the algorithms**
+
+Compare the following algorithms rather than automatically replacing our current model.
+
+**Histogram Gradient Boosting**
+
+Existing baseline. Further investigate regularization, tree depth and learning rate.
+
+**Random Forest**
+
+Useful baseline for nonlinear relationships among environmental predictors.
+
+**Extra Trees**
+
+Investigate whether additional randomization improves spatial generalization.
+
+**XGBoost**
+
+Investigate controlled boosting and regularization.
+
+**LightGBM**
+
+Efficient gradient boosting for larger structured datasets.
+
+**CatBoost**
+
+Potentially useful for categorical geology and land-cover predictors.
+
+**Stacking ensemble**
+
+Combine complementary models using out-of-fold predictions only.
+
+Use spatial cross-validation and hyperparameter optimization. All preprocessing and feature selection must be fitted within the development folds.
+
+## **Stage C — Add new environmental data only if necessary**
+
+When you are ready to invest in further data acquisition:
+
+| Dataset           | Additional predictors                        | Priority  |
+| ----------------- | -------------------------------------------- | --------- |
+| Road networks     | Road distance and density                    | Very high |
+| Soil properties   | Clay, sand, silt, bulk density               | Very high |
+| Geological faults | Fault distance and density                   | High      |
+| Vegetation        | NDVI and vegetation changes                  | High      |
+| Hydrology         | Drainage density and channel characteristics | High      |
+| Soil depth        | Potential failure-layer characteristics      | Medium    |
+
+Historical availability matters. For example, roads constructed after a historical landslide must not be treated as its pre-failure environmental conditions.
+
+## **Stage D — Improve static training labels**
+
+This is especially important for genuine model reliability.
+
+- Verify the geographical accuracy of landslide initiation locations.
+- Prefer reliable mapped landslide polygons and documented field observations.
+- Remove duplicate representations of the same landslide.
+- Improve background sampling and avoid treating unknown locations as confirmed stable slopes.
+- Improve representation of underrepresented states.
+- Preserve spatial separation between training and evaluation samples.
+
+Many of our static positive records lack reliable occurrence dates. This limits our ability to establish whether environmental predictors represent pre-failure conditions.
+
+# **4. How to improve the dynamic model**
+
+## **Stage A — Use the 13 additional prepared predictors**
+
+We already generated the expanded dynamic features using our existing rainfall and soil moisture datasets.
+
+The completed files are stored in:
+
+```
+data/processed/dynamic/
+dynamic_v2_development_features_v1/
+```
+
+The additional predictors include antecedent precipitation indices, rolling rainfall maxima, wet and dry streaks, longer-term soil moisture averages, variability and moisture changes.
+
+| Experiment | Feature combination                      |
+| ---------- | ---------------------------------------- |
+| D1         | Existing selected 9 predictors           |
+| D2         | Original 15 rainfall predictors          |
+| D3         | Expanded 21 rainfall predictors          |
+| D4         | Original 25 combined predictors          |
+| D5         | Expanded 38 combined predictors          |
+| D6         | Best development-selected feature subset |
+
+Initially retain the original D−31 to D−2 weather window to ensure a fair comparison.
+
+## **Stage B — Improve the weather modelling**
+
+Compare Gaussian Naïve Bayes, Logistic Regression, Random Forest, Extra Trees, Histogram Gradient Boosting and XGBoost using our established temporal and dependence-group validation protocols.
+
+Deep learning algorithms such as LSTM, GRU and temporal CNNs can be investigated later, but I would not prioritize them with our current 235 positive training proxies. The number of independent weather episodes is even smaller.
+
+## **Stage C — Future higher-resolution weather data**
+
+**Current daily rainfall data**
+
+Suitable for accumulated and antecedent rainfall
+
+**Future hourly rainfall data**
+
+Better representation of short-duration intense precipitationIllustrative rainfall patterns, not actual measurements.
+
+Additional future weather predictors could include maximum hourly rainfall, maximum 3-hour and 6-hour precipitation, rainfall anomalies, soil moisture percentiles, runoff and evapotranspiration.
+
+Distinguish retrospective weather products from data genuinely available before a warning must be issued.
+
+## **Stage D — Improve dynamic training evidence**
+
+Our existing training data contains:
+
+# **689 observations**
+
+Report-backed positive proxies
+
+**31**
+
+Inventory-only positive proxies
+
+**204**
+
+Background observations
+
+**454**
+
+In the future, prioritize precise occurrence dates, reliable locations, documented rainfall triggers and independent storm episodes. Review the 204 inventory-only observations and resolve the inconsistencies in the 31 report-backed observations.
+
+We already have 115 GSI PDFs and detailed evidence review registers. There is considerable scope for further investigation without downloading another landslide inventory.
+
+# **5. Correct future model training workflow**
+
+1
+
+**Preserve Version 1**
+
+Keep trained models, datasets and evaluation results unchanged.
+
+2
+
+**Improve evidence quality**
+
+Verify dates, locations, triggers and background sampling.
+
+3
+
+**Prepare Version 2 datasets**
+
+Use existing additional features and acquire new data only if needed.
+
+4
+
+**Create controlled development folds**
+
+Spatial separation for static ML; temporal and dependence grouping for dynamic ML.
+
+5
+
+**Feature selection and ablation**
+
+Measure whether individual feature groups contribute useful information.
+
+6
+
+**Algorithm comparison**
+
+Compare multiple ML algorithms under identical conditions.
+
+7
+
+**Hyperparameter optimization**
+
+Tune using development folds only.
+
+8
+
+**Ensemble development**
+
+Investigate stacking and model combinations without leakage.
+
+9
+
+**Threshold selection**
+
+Balance missed events against false alerts using validation data.
+
+10
+
+**Independent evaluation**
+
+Use genuinely unseen spatial areas and historical or future events.
+
+11
+
+**Export and backup Version 2**
+
+Save the trained model, inference code, schema, thresholds and metrics.
+
+The original 2025 dynamic test set has already been evaluated. It should remain a historical benchmark rather than be considered a genuinely unseen test set for future model selection.
+
+# **6. Future hybrid ML and IoT improvements**
+
+Eventually, our system can progress beyond separate static and dynamic models.
+
+**Static ML**
+
+Spatial susceptibility
+
+**Dynamic ML**
+
+Weather conditions
+
+**IoT**
+
+Local measurements
+
+**Future hybrid model**
+
+Learned fusion using verified, geographically and temporally aligned data
+
+**Integrated landslide warning research system**
+
+Risk indicators · Local monitoring · Alert management
+
+When sufficient synchronized field observations become available, we can investigate incorporating calibrated soil moisture, inclination changes, acceleration, vibration patterns and local rainfall into the decision system.
+
+Our present ESP32 sensors are suitable for prototype demonstrations. Field deployment would require more robust instrumentation, calibration, communications reliability, independent validation and fail-safe mechanisms.
+
+# **7. Future performance targets**
+
+These are proposed research objectives, not guaranteed achievable results.
+
+| Metric              | Static target | Dynamic target |
+| ------------------- | ------------- | -------------- |
+| Accuracy            | 80–85%        | 80–85%         |
+| Recall              | ≥90%          | ≥95%           |
+| Precision           | ≥75%          | ≥70%           |
+| Specificity         | ≥75%          | ≥75%           |
+| ROC-AUC             | ≥0.90         | ≥0.90          |
+| False-positive rate | ≤25%          | ≤25%           |
+
+We should only accept an upgraded model if it demonstrates meaningful improvements across independent evaluation groups, not merely an increase in overall accuracy.
+
+# **8. What else should you back up?**
+
+Our model backup is complete, but for future retraining, you should also preserve the entire project.
+
+| Folder or file     | Purpose                                   |
+| ------------------ | ----------------------------------------- |
+| `models/`          | Trained models                            |
+| `scripts/`         | Complete processing and training pipeline |
+| `data/raw/`        | Original datasets                         |
+| `data/processed/`  | Processed datasets and Version 2 features |
+| `backups/`         | Frozen model archives                     |
+| `requirements.txt` | Python dependencies                       |
+| Project reports    | Research methodology and documentation    |
+| Arduino/ESP32 code | Hardware implementation                   |
+
+You can also preserve the exact currently installed Python dependencies using:
+
+```
+python -m pip freeze > requirements_v1_frozen.txt
+```
+
+The trained model backup alone allows us to restore inference artifacts, but it does not contain everything required to reproduce model training.
+
+# **9. Our current project decision**
+
+Retain trained Static V1 model
+
+Retain trained Dynamic V1 model
+
+Preserve Version 2 feature engineering
+
+Back up both trained models
+
+Defer further data acquisition
+
+Defer further model training
+
+Begin integrated ML inference development
+
+You can return to this roadmap whenever you want to upgrade either model. You will not need to start the project from scratch.
+
+**For now, our next practical step is developing a common Python inference interface that loads both trained V1 models, validates their inputs, generates their separate scores and connects them to our experimental IoT decision system.**
+
+No additional datasets or retraining are necessary for this step.
