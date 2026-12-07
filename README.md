@@ -89,7 +89,7 @@ The design separates offline data preparation and training from future operation
 | Lesser Himalayas 2023 inventory | Regional landslide observations | Downloaded |
 | Historical rainfall grids | Rainfall and antecedent rainfall features | Feature extraction undertaken |
 | Historical soil moisture grids | Antecedent soil moisture features | Feature extraction undertaken |
-| MERIT Hydro | Potential hydrological and drainage predictors | Candidate source; integration not confirmed |
+| MERIT Hydro | Potential hydrological and drainage predictors | Candidate source |
 | ESP32 sensor observations | Local moisture and motion measurements | Bench testing in progress |
 
 Data acquisition does not necessarily mean that a dataset is included in the frozen v1 training set. Consult the model manifests and processed dataset provenance before making that claim.
