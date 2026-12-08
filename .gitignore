@@ -2,6 +2,8 @@
 .venv/
 venv/
 api/
+.env.example
+
 
 
 data/
