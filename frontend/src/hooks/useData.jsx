@@ -24,6 +24,11 @@ export function DataProvider({ children }) {
   const [resources, setResources] = useState(() =>
     Object.fromEntries(Object.keys(LOADERS).map((k) => [k, idle(k)])),
   )
+  const [demo, setDemo] = useState({
+  result: null,
+  loading: false,
+  error: null,
+})
 
   // Keep the previous object when nothing changed, so open map popups survive polling.
   const set = (key, value) =>
@@ -78,8 +83,19 @@ export function DataProvider({ children }) {
   const [selectedLocation, setSelectedLocation] = useState(null)
   const dataMode = Object.values(resources).some((r) => r.status === 'ready') ? 'Live' : 'Demo'
 
-  return (
-    <DataContext.Provider value={{ health, resources, dataMode, refresh, selectedLocation, setSelectedLocation }}>
+    return (
+    <DataContext.Provider
+      value={{
+        health,
+        resources,
+        dataMode,
+        refresh,
+        selectedLocation,
+        setSelectedLocation,
+        demo,
+        setDemo,
+      }}
+    >
       {children}
     </DataContext.Provider>
   )
