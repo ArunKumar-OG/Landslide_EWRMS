@@ -8,9 +8,11 @@ import MetricCard from '../components/dashboard/MetricCard'
 import RainfallPanel from '../components/dashboard/RainfallPanel'
 import SensorGrid from '../components/dashboard/SensorGrid'
 import SusceptibilityMap from '../components/maps/SusceptibilityMap'
+import ModelDemo from '../components/dashboard/ModelDemo'
+
 
 export default function Overview() {
-  const { resources, health } = useData()
+  const { resources, health, dataMode } = useData()
   const s = resources.staticPrediction.data
   const d = resources.dynamicPrediction.data
   const c = resources.combinedScreening.data
@@ -35,7 +37,11 @@ export default function Overview() {
         <MetricCard title="Connected Sensors" icon={Cpu} value={count} unit="sensor(s)"
           details={[['Status', count > 0 ? 'Connected' : 'Not connected'], ['Device', show(sensors?.deviceId)], ['Updated', time(sensors?.updatedAt)]]} />
       </div>
-      <CombinedDecisionCard />
+      {dataMode === 'Demo' ? (
+        <ModelDemo />
+      ) : (
+        <CombinedDecisionCard />
+      )}
       <div className="grid gap-4 xl:grid-cols-3">
         <Card title="Susceptibility Map" icon={Map} className="xl:col-span-2"><SusceptibilityMap heightClass="h-[480px]" /></Card>
         <RainfallPanel />

@@ -15,6 +15,7 @@ export const ENDPOINTS = {
   weather: null,
   sensors: null,
   analytics: null,
+  demoScreening: '/api/v1/demo/screening',
 }
 
 export class ApiError extends Error {
@@ -26,8 +27,10 @@ export class ApiError extends Error {
   }
 }
 
-async function request(key, { method = 'GET', body } = {}) {
+async function request(key, { method = 'GET', body, timeout = TIMEOUT_MS } = {}) {
+  
   const path = ENDPOINTS[key]
+
   if (!path) throw new ApiError('not_implemented', 'This endpoint is not available yet.')
 
   let response
@@ -37,7 +40,7 @@ async function request(key, { method = 'GET', body } = {}) {
       method,
       headers: body ? { 'Content-Type': 'application/json' } : undefined,
       body: body ? JSON.stringify(body) : undefined,
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeout),
     })
     text = await response.text()
   } catch (err) {
@@ -69,4 +72,6 @@ export const api = {
   getWeather: (options) => request('weather', options),
   getSensorReadings: (options) => request('sensors', options),
   getModelAnalytics: (options) => request('analytics', options),
+  getDemoScreening: () =>
+  request('demoScreening', { timeout: 100000 }),
 }
