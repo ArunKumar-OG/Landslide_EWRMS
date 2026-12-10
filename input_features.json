@@ -1,0 +1,32 @@
+
+{
+  "static_features": {
+    "elevation": 1200,
+    "slope": 32,
+    "aspect": 135,
+    "plan_curvature": 0.001,
+    "profile_curvature": -0.001,
+    "tangential_curvature": 0.0005,
+    "tri": 12,
+    "tpi": -2,
+    "log_upa": 8,
+    "hand": 25,
+    "hydro_slope": 12,
+    "twi": 6,
+    "log_spi": 4,
+    "distance_upa_5km2": 350,
+    "lithology": 5,
+    "landcover": 10
+  },
+  "dynamic_features": {
+    "rain_sum_1d_mm": 10,
+    "rain_sum_3d_mm": 25,
+    "rain_sum_7d_mm": 55,
+    "rain_sum_14d_mm": 95,
+    "rain_sum_30d_mm": 180,
+    "swvl1_latest": 0.33,
+    "swvl1_change_7d": 0.02,
+    "swvl2_latest": 0.35,
+    "swvl2_change_7d": 0.01
+  }
+}
