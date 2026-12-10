@@ -1,0 +1,2 @@
+# Preserve checksum-protected inference adapter
+scripts/run_v1_inference.py text eol=lf
